@@ -127,12 +127,6 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));
 width:0%
 }
 
-.bar-label{
-margin-top:6px;
-font-size:.9rem;
-color:var(--text)
-}
-
 .bar-explain{
 margin-top:4px;
 font-size:.8rem;
@@ -151,7 +145,6 @@ font-size:.85rem
 
 </style>
 </head>
-
 
 <body>
 
@@ -207,7 +200,7 @@ Teoretisk feil ved vannspeil<br>
 <div class="fill" id="barA"></div>
 </div>
 <div class="bar-explain">
-Baren viser maksimal feil sammenlignet med sensoren som har størst feil.
+Baren viser maksimal feil relativt til sensoren med størst feil.
 </div>
 </div>
 
@@ -250,7 +243,7 @@ Teoretisk feil ved vannspeil<br>
 <div class="fill" id="barB"></div>
 </div>
 <div class="bar-explain">
-Baren viser maksimal feil sammenlignet med sensoren som har størst feil.
+Baren viser maksimal feil relativt til sensoren med størst feil.
 </div>
 </div>
 
@@ -271,11 +264,14 @@ Teoretisk feil ved nivå = vannspeil × %FSO.
 <script>
 
 const sensors = [
-{ name:"Custom", range:null, fso:null },
+{ name:"Custom", range:null, fso:null, custom:true },
+
 { name:"Seametrics PT12 Absolute 0-10 mH₂O", range:10, fso:0.1 },
 { name:"Seametrics PT12 Absolute 0-24 mH₂O", range:24, fso:0.1 },
 { name:"Seametrics PT12 Absolute 0-59 mH₂O", range:59, fso:0.1 },
-{ name:"Seametrics PT12 Absolute 0-200 mH₂O", range:200, fso:0.1 }
+{ name:"Seametrics PT12 Absolute 0-200 mH₂O", range:200, fso:0.1 },
+
+{ name:"Druck DPS5000 (custom calibrated range 8–1000 mH₂O)", range:null, fso:0.1, custom:true }
 ];
 
 function num(id){
@@ -291,7 +287,7 @@ select.innerHTML="";
 
 sensors.forEach((sensor,i)=>{
 
-if(sensor.range===null || sensor.range>=level){
+if(sensor.custom || sensor.range>=level){
 
 const option=document.createElement("option");
 option.value=i;
@@ -311,8 +307,8 @@ function apply(sel,range,fso){
 
 const s=sensors[document.getElementById(sel).value];
 
-if(s.range)document.getElementById(range).value=s.range;
-if(s.fso)document.getElementById(fso).value=s.fso;
+if(s.range) document.getElementById(range).value=s.range;
+if(s.fso) document.getElementById(fso).value=s.fso;
 
 update();
 
@@ -342,11 +338,8 @@ document.getElementById("relB").textContent=`±${b.relCm.toFixed(2)} cm`;
 
 const max=Math.max(a.errorCm,b.errorCm,0.0001);
 
-const percentA=a.errorCm/max*100;
-const percentB=b.errorCm/max*100;
-
-document.getElementById("barA").style.width=percentA+"%";
-document.getElementById("barB").style.width=percentB+"%";
+document.getElementById("barA").style.width=(a.errorCm/max*100)+"%";
+document.getElementById("barB").style.width=(b.errorCm/max*100)+"%";
 
 }
 
